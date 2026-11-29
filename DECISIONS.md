@@ -842,3 +842,57 @@ Rafael reported the results; packet §3f is filled with them as given. No number
 - Rafael retested in Safari (same offer, live site). The note shows the new "sin IA" wording, with no "simulado" and no reason on screen. Jorge's worst confusion is resolved.
 - The retest and commit `245f1f7` are recorded in `docs/PERSONA_TEST_WEEK15.md`. The persona chat link is still "[TO FILL]": no link was sent.
 - This closes packet §4 item 10. All §4 items are now done.
+
+## 2026-11-29 — Week 16 F0: hardening set reproduces the false green without AI
+
+### What shipped
+- `docs/PACKET.md` and `docs/IMPLEMENTATION_PROMPT.md` replaced with the Week 16 (Hardening) versions. Rafael sent them as PDFs; they were transcribed to Markdown, keeping the text.
+- `docs/mockup-week16.png`: Rafael's mockup of the capped Precaución screen (packet §5).
+- `lib/fixtures/hardening.ts` (DATOS DE EJEMPLO): 20 invented scams (H-S01–H-S20) and 10 invented legitimate offers (H-L01–H-L10). H-S01 is the exact text from packet §14a. Every §14a category is covered. Fake phones only; emails use `.example`; addresses are `[dirección]`.
+- `lib/hardening.test.ts`: runs all 30 through `keywordSignals()` + `scoreSignals()` (the no-AI path) and prints id, score, verdict and matched signals. Report only: the pass criteria are `it.todo` until F2.
+- No product code changed.
+
+### M0 (Rafael, 2026-11-29, Safari private window)
+- Production is running **without AI**: the gray "Esta vez la revisión se hizo sin IA" note appears.
+- The example offer gave Riesgo alto right away, with 4 signals, each with its source.
+- H-S01 gave green "No encontramos señales de alerta" with 2 minor details. This is the live "before".
+- Rafael renews the Gemini key only after F1 is deployed and he has seen the "after" live.
+
+### Before table (keyword path, AI off)
+| Set | Green | Yellow | Red |
+|---|---|---|---|
+| 20 invented scams | **14** | 3 | 3 |
+| 10 invented legitimate offers | 10 | 0 | **0** |
+
+- Second run: same verdict and same score for all 30.
+- **H-S01 reproduced:** score 2 → green (matched only `vague_job_description` and `no_company_name`), the same 2 minor details Rafael saw live.
+- **False greens (14):** H-S01, H-S03, H-S04, H-S05, H-S08, H-S09, H-S11, H-S12, H-S14, H-S15, H-S16, H-S18, H-S19, H-S20.
+- **Caught:** H-S02, H-S07, H-S10 (yellow); H-S06, H-S13, H-S17 (red).
+- **Legitimate offers that came back red:** none. H-L03 (WhatsApp to book the interview) and H-L05 (contratación inmediata after the interview) scored 2, still green.
+
+### Why the scams were missed (which rule missed which words)
+- **`asks_for_payment`** (10 misses). Only fires on "deposit…/transfer…/anticipo/oxxo/spei", or on a pay word followed by an item, or on an item followed by a `$` amount.
+  - Missed: "aportación" (S01, S11), "cuota de recuperación" (S03, the item "gafete" comes *before* "cuota"), "tiene un valor de 480 pesos" (S04), "dejar 300 pesitos" (S05), "small fee" (S09), "fee reembolsable" (S20), "aparta tu lugar con 500" (S19, "aparta" is not a pay word).
+  - "costo de 400 pesos" (S12) and "inscripción al programa: 300 pesos" (S18): the amount is written in pesos, not `$`, and the item comes before the pay word.
+  - "training kit por 650" (S10) was not caught as payment either; S10 is yellow only because "empieza hoy" fired `immediate_hiring`.
+  - "se reembolsa / te lo regresamos / reembolsable" have no rule at all.
+- **`chat_only_contact`** (11 misses). Only fires on words like whatsapp, telegram, inbox. A bare 10-digit phone with "escríbeme al", "márcame al", "llámame al", "mándame mensaje al" or "text me" matches nothing (S01, S03, S04, S05, S09, S10, S11, S12, S16). "x inbox" (S07) *was* caught.
+- **`asks_for_personal_documents`** (2 misses). `SEND` only knows exact forms ("comparte", "envia"…): "nos compartes" (S08) and "enviándonos" (S14) don't match. `DOCS` only knows "credencial de elector / para votar", so bare "credencial" (S08) and "identificación oficial" / "número de seguridad social" (S14) don't match. S13 was caught only because "foto … CURP" matched.
+- **`travel_or_housing_bait`** (2 misses). Only fires on hospedaje, pasajes, viáticos, etc. "todo pagado, te recogemos en la terminal, tienes dónde quedarte" (S15) and "cubre tu traslado, cuarto compartido, te vas este fin de semana" (S16) match none.
+- **`immediate_hiring`**: "entrada inmediata" (S08) is not in the list ("ingreso inmediato" and "inicio inmediato" are).
+- **Side finding (not a fix target):** in H-S18, "tiendas departamentales" matched the company-name heuristic `(tiendas) [a-z]`, so `no_company_name` didn't fire. Logged only; it is a weight-1 heuristic and F2 should not touch it unless the F2 run needs it.
+
+### Where the code decides (for F1)
+- **Result built:** `app/api/check/route.ts`. `scoreSignals(signals, patterns)` (line 50) builds the result, `saveCheck(result, simulated, …)` saves it (line 59), and the JSON is `{ ...result, simulated, simulatedReason?, checkId }` (line 62).
+- **Where `simulated` is known:** `extractSignals()` in `lib/extract.ts` returns `simulated: true` with no key (line 151) or when Gemini fails (line 161). It is destructured in the route at line 46, before scoring, so the cap can go right after line 50.
+- **Saved row:** `toCheckRow()` in `lib/save-check.ts` takes `verdict` and `pattern_ids` from the result it is given. If the route passes the capped result, the row stores yellow and `[]` with no new column.
+- **Share button:** `shareLinkFor()` in `lib/share.ts` (line 97) returns null on green or with 0 matches. It is called in `app/result-view.tsx` line 57.
+- **Copy-reply:** `app/result-view.tsx` line 113 shows it when the verdict isn't green and `result.reply` is set. A capped result (`reply: null`, `matches: []`) hides both, with no new UI rule needed.
+- **Verify steps:** line 109, shown when the verdict isn't green, so they appear on a capped yellow result.
+- **"Sin IA" note:** line 115, shown when `result.simulated` is true.
+- **Card title on a capped yellow result:** line 79. With no change it would read "Señales de alerta encontradas" with "No encontramos señales de alerta." underneath. F1 swaps in the capped title and body.
+- **Verdict circle:** inside the `aria-live="polite"` section (line 61).
+
+### Checks
+- `npm test`: 31 files, 353 passed, 4 todo (the F2 criteria). `npm run lint`: clean.
+- Diff scanned for `service_role`, `secret`, `sk-`, `AIza` and long base64 strings before the push. Nothing found.
