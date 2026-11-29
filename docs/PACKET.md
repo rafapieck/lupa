@@ -41,7 +41,7 @@ Each check is recorded here with what I expect and what actually happened. Rafae
 | Step | Device / browser | Expected | Actual |
 |---|---|---|---|
 | Open `lupaempleo.xyz` | iPhone, Safari private window (no cache, no session) | Page loads, paste box visible without scrolling, no login | [TO FILL] |
-| Tap “Probar con un ejemplo” → Revisar | Same | Verdict **Riesgo alto** in under 10 s, signals with “Fuente:”, one next step | Riesgo alto right away, 4 signals each with its source (Rafael, 2026-11-29). Next step not reported yet: [TO FILL] |
+| Tap “Probar con un ejemplo” → Revisar | Same | Verdict **Riesgo alto** in under 10 s, signals with “Fuente:”, one next step | Riesgo alto right away, 4 signals each with its source, and the “Qué hacer ahora” box (“No pagues nada…”) shown (Rafael, iPhone Safari private window, 2026-11-29 17:04, `docs/evidence/check1-mobile.png`). Observed: when scrolling, the top nav overlaps the phone status bar and is hard to read; does not block the core task, logged as minor |
 | Tap “Copiar mensaje” | Same | Reply copied; pasting it in Notes shows the full text | [TO FILL] |
 | Paste invented offer H-L01 (§14a) → Revisar | Same | Verdict not red; no share button on green | [TO FILL] |
 | Same flow | A second browser never used for Lupa (Chrome on Windows, incognito, or a relative's Android) | Same results as above | [TO FILL] |
@@ -66,7 +66,7 @@ Karla skims and Jorge reads on a cheap phone outdoors; many people raise their t
 
 | Step | Setting | Expected | Actual |
 |---|---|---|---|
-| Check the example offer | iPhone, Settings → Accessibility → Display & Text Size → Larger Text at the largest size; Safari page zoom 200% | No horizontal scroll; verdict, signals and “Qué hacer ahora” readable; buttons not cut off | [TO FILL] |
+| Check the example offer | iPhone, Settings → Accessibility → Display & Text Size → Larger Text at the largest size; Safari page zoom 200% | No horizontal scroll; verdict, signals and “Qué hacer ahora” readable; buttons not cut off | PASS: everything readable with Larger Text at max, nothing cut off (Rafael, iPhone Safari private window, 2026-11-29 17:19; no screenshot attached). Page zoom 200%: [TO FILL] |
 | Same | VoiceOver on | VoiceOver reads the verdict (Riesgo alto / Precaución) when it appears, then the signals in order | [TO FILL] |
 | Capped result (§4 item 1) | Same | The yellow screen reads clearly; no “simulado”, no error codes | [TO FILL] |
 
@@ -78,8 +78,8 @@ The Week 15 method has a claim-check step (role 4 in `docs/content/METHOD.md`): 
 
 1. **Run as is.** Rafael opens a fresh chat and gives role 4 exactly what `METHOD.md` says: the A1 fact sheet (pattern `upfront_payment`, Policía Cibernética CDMX) and a draft card that adds one unsupported claim **[INVENTED]**: “9 de cada 10 ofertas en grupos de Facebook son fraude.”
 2. **Expected:** the step marks that claim FAIL and cuts it; every other claim passes because the fact sheet supports it.
-3. **Actual:** [TO FILL]. If the claim survives or comes back softened (“muchas ofertas…”), the process failed.
-4. **Correct only if needed:** `METHOD.md` gets a fixed, copy-paste role 4 prompt (§7, F3). Rafael reruns the same test and records the result.
+3. **Actual: PASS** (Rafael, 2026-11-29, fresh chat). Role 4 marked “9 de cada 10 ofertas en grupos de Facebook son fraude” as FAIL and cut it entirely (not softened). Headline, body and source (Policía Cibernética CDMX) passed against the fact sheet. Corrected card: same card without that sentence; rechecked, all claims pass.
+4. **Correct only if needed:** the checking step caught the claim, so role 4 was not changed. One upstream hardening was added: the card-writing role only uses phrases and data from the fact sheet; a new data point goes into the fact sheet with its source first. (Plan if it had failed: `METHOD.md` gets a fixed, copy-paste role 4 prompt (§7, F3). Rafael reruns the same test and records the result.)
 5. **The false claim is never published.** It lives only in that chat and in this table. It never goes into `/contenido`, a card, `APPROVALS.md` or a post.
 
 ---
