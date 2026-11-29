@@ -24,6 +24,11 @@ export type ScoreResult = {
    * Only on yellow/red; always null on green. Never written by the AI.
    */
   reply: string | null;
+  /**
+   * Week 16 F1: true when the rules said green but the AI didn't run, so the
+   * verdict was dropped to Precaución (capWithoutAI). Absent otherwise.
+   */
+  capped?: boolean;
 };
 
 export const VERDICT_LABELS: Record<Verdict, string> = {
@@ -78,5 +83,29 @@ export function scoreSignals(
     matches,
     nextStep: verdict === "green" || matches.length === 0 ? DEFAULT_SAFE_TIP : matches[0].nextStep,
     reply: verdict === "green" ? null : (matches.find((m) => m.reply)?.reply ?? null),
+  };
+}
+
+// Week 16 F1 (PACKET §4.1, §12.1): without the AI the keyword rules can miss
+// signals written in other words, so a green there is not a full check.
+export const CAPPED_NEXT_STEP =
+  "No pagues ni mandes tu INE antes de una entrevista en persona. Confirma que la empresa existe y que la dirección es suya.";
+
+/**
+ * No confident green when the AI didn't run. If the check was simulated and
+ * the rules say green, the verdict drops to yellow (Precaución) with the fixed
+ * never-pay step, no matches (so nothing can be shared) and no reply.
+ * The score is never changed; anything else is returned as is.
+ */
+export function capWithoutAI(result: ScoreResult, simulated: boolean): ScoreResult {
+  if (simulated !== true || result.verdict !== "green") return result;
+  return {
+    ...result,
+    verdict: "yellow",
+    verdictLabel: VERDICT_LABELS.yellow,
+    matches: [],
+    nextStep: CAPPED_NEXT_STEP,
+    reply: null,
+    capped: true,
   };
 }

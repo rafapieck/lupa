@@ -41,6 +41,11 @@ export const SIMULATED_NOTE =
 // contradicted the label, so on green they are shown as minor details.
 export const GREEN_DETAILS_TITLE = "Detalles menores a revisar";
 
+// Week 16 F1: the rules found nothing, but the AI didn't run (capped result).
+export const CAPPED_TITLE = "No pudimos revisar todo esta vez";
+export const CAPPED_BODY =
+  "No encontramos señales conocidas, pero sin la revisión completa podemos pasar por alto señales escritas de otra forma.";
+
 const EMOJI: Record<Verdict, string> = { red: "🔴", yellow: "🟡", green: "🟢" };
 
 export default function ResultView({
@@ -76,9 +81,15 @@ export default function ResultView({
       <div className="-mt-10 flex flex-col gap-4 px-5 pb-6">
         <section className="rounded-2xl bg-white p-5 shadow-md ring-1 ring-black/5">
           <h3 className={`text-xl font-bold ${theme.title}`}>
-            {result.verdict === "green" ? GREEN_DETAILS_TITLE : "Señales de alerta encontradas"}
+            {result.capped
+              ? CAPPED_TITLE
+              : result.verdict === "green"
+                ? GREEN_DETAILS_TITLE
+                : "Señales de alerta encontradas"}
           </h3>
-          {result.matches.length === 0 ? (
+          {result.capped ? (
+            <p className="mt-3 text-lg text-gray-800">{CAPPED_BODY}</p>
+          ) : result.matches.length === 0 ? (
             <p className="mt-3 text-lg text-gray-800">No encontramos señales de alerta.</p>
           ) : (
             <ul className="mt-3 flex flex-col gap-3">

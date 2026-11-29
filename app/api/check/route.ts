@@ -2,7 +2,7 @@ import { extractSignals } from "@/lib/extract";
 import { loadPatterns } from "@/lib/load-patterns";
 import { maskForAI } from "@/lib/mask";
 import { saveCheck } from "@/lib/save-check";
-import { scoreSignals } from "@/lib/score";
+import { capWithoutAI, scoreSignals } from "@/lib/score";
 import { EXAMPLE_OFFER } from "@/lib/fixtures/offers";
 import { validateOffer } from "@/lib/validate";
 
@@ -47,7 +47,9 @@ export async function POST(request: Request) {
   // Only the fixed category (quota, timeout…) is returned, so Rafael can see
   // why from his phone. Never the key or the error text, and it isn't saved.
   const simulatedReason = extraction.simulated ? extraction.reason : undefined;
-  const result = scoreSignals(signals, patterns);
+  // Week 16 F1: without the AI the rules can't give a confident green. The
+  // capped result is what the user sees and what is saved (yellow, no ids).
+  const result = capWithoutAI(scoreSignals(signals, patterns), simulated);
 
   // Never throws; a failed save still returns the verdict (checkId: null, so
   // the browser sends no events for a check that doesn't exist).

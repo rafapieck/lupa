@@ -39,8 +39,12 @@ describe("POST /api/check (no keys → simulated, local patterns)", () => {
     expect(json.nextStep).toMatch(/No pagues/);
   });
 
-  it("returns green for offer 4 and yellow for offer 5", async () => {
-    expect((await (await post({ text: OFFER_4 })).json()).verdict).toBe("green");
+  it("caps offer 4 to Precaución without the AI (Week 16 F1) and keeps offer 5 yellow", async () => {
+    // Rules say green (score 1, no_company_name), but no AI ran: no confident green.
+    const four = await (await post({ text: OFFER_4 })).json();
+    expect(four.verdict).toBe("yellow");
+    expect(four.capped).toBe(true);
+    expect(four.score).toBe(1);
     expect((await (await post({ text: OFFER_5 })).json()).verdict).toBe("yellow");
   });
 

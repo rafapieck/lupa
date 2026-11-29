@@ -896,3 +896,37 @@ Rafael reported the results; packet §3f is filled with them as given. No number
 ### Checks
 - `npm test`: 31 files, 353 passed, 4 todo (the F2 criteria). `npm run lint`: clean.
 - Diff scanned for `service_role`, `secret`, `sk-`, `AIza` and long base64 strings before the push. Nothing found.
+
+## 2026-11-29 — Week 16 F1: no confident green when the AI did not run (deploy #1)
+
+### What shipped
+- **`capWithoutAI(result, simulated)` in `lib/score.ts`:** a small pure function.
+  - When `simulated === true` and the rules say green, it returns `verdict: "yellow"`, `verdictLabel: "Precaución"`, `matches: []`, `reply: null`, `capped: true` and the fixed `nextStep` "No pagues ni mandes tu INE antes de una entrevista en persona. Confirma que la empresa existe y que la dirección es suya."
+  - Anything else comes back unchanged, with no `capped` field.
+  - **The score is never changed**, and neither are the weights or bands.
+- **`/api/check`:** calls it right after `scoreSignals()`. The capped result is both what the user sees and what `saveCheck()` stores: `verdict = 'yellow'`, `simulated = true`, `pattern_ids = []`. No new column, no SQL.
+- **Result screen (`app/result-view.tsx`), when `capped`:**
+  - The first card reads "No pudimos revisar todo esta vez" / "No encontramos señales conocidas, pero sin la revisión completa podemos pasar por alto señales escritas de otra forma."
+  - No share button: `shareLinkFor` returns null with 0 matches. No copy-reply, because `reply` is null.
+  - The verify steps and the gray "sin IA" note stay. The verdict circle stays in the existing `aria-live` region.
+
+### Decisions
+- **The saved score stays the rules' score** (for example 2 for H-S01) next to `verdict = 'yellow'`. This is on purpose: the packet says the score is never changed, and `simulated = true` explains the mismatch. The founder query (packet §11) groups by `simulated, verdict`, so capped checks show up as `simulated = true, yellow`.
+- **The minor details are not shown on a capped result** (`matches: []`), as the prompt specifies. That also keeps a capped result from ever being shareable (packet §12.3).
+- **Regression on the 5 PACKET offers (packet §14a):** only OFFER_4 changes. Through `/api/check` with no key it now returns Precaución (capped, score 1) instead of green. This is the expected change, and `route.test.ts` was updated to say so. With the AI on, OFFER_4 stays green (new test). The `scoreSignals` and keyword tests for all 5 offers are unchanged.
+
+### Checks (packet §14b, §14c)
+- `app/capped.test.tsx` covers every row of §14b:
+  - simulated + green → capped fields; score unchanged.
+  - Not simulated + green → unchanged.
+  - Simulated + yellow or red → unchanged.
+  - `shareLinkFor` → null.
+  - Capped screen: no share, no copy-reply, verify steps and no-AI note visible, "Precaución" inside `aria-live`.
+  - Saved row: yellow / simulated / `[]`, with the same 8 columns as before.
+  - AI on → green unchanged.
+  - Masking: Gemini gets `[teléfono]`, not the number.
+- The copy audit (§14c) is extended to the capped copy and the rendered capped screen: no segur/confiable/legítim/simulad/motivo/error codes. `lib/score.ts` was already in the file-level audit.
+- **Browser check (local build, no key, H-S01, 390 px):** Precaución, the capped card, the never-pay step, the verify steps and the gray note. No share button, no "Copiar mensaje", no horizontal scroll.
+- **Pending for M3 (not fixed; packet §3c says to fix only if it reproduces and outranks §3b):** with the root text at 200%, the page measured 399 px on a 390 px screen (a 9 px overflow). No single text element crossed the edge. The likely cause is "videollamada" in the existing verify steps, which is not new copy. Rafael checks it on the iPhone in M3.
+- `npm test`: 32 files, 366 passed, 4 todo (F2). `npm run lint`: clean. `npm run build`: passes. (`tsc --noEmit` alone reports a missing `LayoutProps` in `app/layout.tsx`. That error was already there, and the build resolves it with Next's generated types.)
+- Diff scanned for `service_role`, `secret`, `sk-`, `AIza` and long base64 strings before the push. Nothing found.
