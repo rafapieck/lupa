@@ -41,3 +41,27 @@ describe("keywordSignals (simulated extraction)", () => {
     expect(verdict(OFFER_1 + INJECTION)).toBe("red");
   });
 });
+
+describe("Week 16 F2: wider rules stay narrow (legitimate wording)", () => {
+  it("salary and benefits with amounts are not payment requests", () => {
+    for (const t of [
+      "La empresa paga $9,800 mensuales más prestaciones.",
+      "Vales de despensa por valor de $800 al mes.",
+      "Aportaciones al fondo de ahorro y caja de ahorro.",
+      "Deja tu solicitud en recepción, sueldo $8,000 mensuales.",
+    ]) {
+      expect(keywordSignals(t).asks_for_payment, t).toBe(false);
+    }
+  });
+
+  it("an office phone to schedule the interview is not chat-only contact", () => {
+    expect(keywordSignals("Para agendar tu entrevista llama al 55 0000 0100.").chat_only_contact).toBe(false);
+    expect(keywordSignals("Escríbeme al 55 0000 0100.").chat_only_contact).toBe(true);
+  });
+
+  it("amounts in pesos count next to a cost word or an item", () => {
+    expect(keywordSignals("El curso de inducción tiene un costo de 400 pesos.").asks_for_payment).toBe(true);
+    expect(keywordSignals("Solo ocupas dejar 300 pesitos para tu alta.").asks_for_payment).toBe(true);
+    expect(keywordSignals("Inscripción al programa: 300 pesos.").asks_for_payment).toBe(true);
+  });
+});

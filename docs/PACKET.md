@@ -53,10 +53,10 @@ The failure: the keyword fallback returns a confident green on a scam written in
 
 | Test | Expected (before fix) | Actual before fix | Expected after fix | Actual after fix |
 |---|---|---|---|---|
-| 20 invented scam offers, AI off (keyword path) | Some come back green (H-S01 reproduces it) | **14 of 20 green** (3 yellow, 3 red). H-S01 reproduced: score 2 → green (F0) | 0 of 20 green | [TO FILL by F2] |
-| 10 invented legitimate offers, AI off | None red | **0 of 10 red** (10 green, 0 yellow) (F0) | 0 of 10 red (yellow is acceptable and recorded) | [TO FILL by F2] |
-| Same set run twice | Same color both times | **Same color and score both times** (F0) | Same color both times | [TO FILL by F2] |
-| Live: H-S01 on the site | Green if production is without AI | Green, “No encontramos señales de alerta”, with 2 minor details (Rafael, 2026-11-29, AI off) | Precaución, no share button | [TO FILL, Rafael] |
+| 20 invented scam offers, AI off (keyword path) | Some come back green (H-S01 reproduces it) | **14 of 20 green** (3 yellow, 3 red). H-S01 reproduced: score 2 → green (F0) | 0 of 20 green | **0 of 20 green** (5 yellow, 15 red) (F2) |
+| 10 invented legitimate offers, AI off | None red | **0 of 10 red** (10 green, 0 yellow) (F0) | 0 of 10 red (yellow is acceptable and recorded) | **0 of 10 red** (10 green, 0 yellow on the keyword path; all 10 capped to Precaución through `/api/check` with no key) (F2) |
+| Same set run twice | Same color both times | **Same color and score both times** (F0) | Same color both times | **Same color and score both times** (F2) |
+| Live: H-S01 on the site | Green if production is without AI | Green, “No encontramos señales de alerta”, with 2 minor details (Rafael, 2026-11-29, AI off) | Precaución, no share button | Precaución with “No pudimos revisar todo esta vez” and the never-pay step; no WhatsApp button, no “Copiar mensaje”; verify steps and gray “sin IA” note shown (Rafael, iPhone Safari private window, 2026-11-29 15:30, after deploy #1) |
 
 Also part of this check: the Week 15 content process (§3d).
 

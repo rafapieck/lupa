@@ -16,15 +16,41 @@ export function normalize(text: string): string {
 const BRANDS =
   "youtube|tiktok|amazon|mercado ?libre|walmart|coca[ -]?cola|bimbo|pemex|cfe|imss|google|facebook|meta|instagram|netflix|liverpool|coppel|elektra|telcel|bbva|fifa|disney|nike|shein|temu|spotify|uber|didi|rappi";
 
-const SEND = "manda|mandes|mandar|mandame|envia|enviar|envies|enviame|sube|subir|comparte|compartir|foto";
+// Week 16 F2: polite forms ("nos compartes", "enviandonos", H-S08, H-S14).
+const SEND =
+  "manda|mandes|mandar|mandame|mandanos|envia|enviar|envies|enviame|envianos|enviandonos|sube|subir|comparte|compartes|compartir|compartenos|foto";
+// Week 16 F2: bare "credencial" (H-S08), "identificacion oficial" and the NSS (H-S14).
 const DOCS =
-  "ine|curp|credencial (?:de elector|para votar)|acta de nacimiento|comprobante de domicilio|estado de cuenta|datos bancarios|numero de (?:tarjeta|cuenta)|nip|contrasena|rfc";
+  "ine|curp|credencial|identificacion oficial|numero de seguridad social|nss|acta de nacimiento|comprobante de domicilio|estado de cuenta|datos bancarios|numero de (?:tarjeta|cuenta)|nip|contrasena|rfc";
+
+// Week 16 F2: an amount of money written with "$" or with a currency word
+// ("400 pesos", "300 pesitos", "25 dolares"), not only "$400".
+const AMOUNT = String.raw`(?:\$\s?\d|\d[\d,.]*\s?(?:pesos|pesitos|varos|mxn|usd|dolares|dlls)\b)`;
+
+// Week 16 F2: a 10-digit phone written with or without spaces ("998 000 0000").
+const PHONE = String.raw`\d{2,3}[ .-]?\d{3,4}[ .-]?\d{4}`;
 
 const RULES: Record<Exclude<Signal, "unrealistic_pay" | "no_company_name" | "vague_job_description">, RegExp[]> = {
   asks_for_payment: [
     /\b(deposit\w*|transfier\w*|transferencia|anticipo|oxxo|spei)\b/,
     /\b(paga|pagar|pagues|pagas|pago de|cubrir|cubre|costo|cuesta|cuota|cobr\w*)\b.{0,40}\b(uniforme|curso|capacitacion|examen|registro|inscripcion|kit|material|tramite|credencial|gafete|apartar)/,
     /\b(uniforme|curso|capacitacion|examen medico|kit|inscripcion|registro)\b.{0,30}\$\s?\d/,
+    // Week 16 F2: the same item → amount rule, with amounts in pesos (H-S18 "inscripcion al programa: 300 pesos").
+    new RegExp(String.raw`\b(uniforme|curso|capacitacion|examen medico|kit|inscripcion|registro)\b.{0,30}${AMOUNT}`),
+    // Week 16 F2: a cost word right before an amount (H-S12 "costo de 400 pesos",
+    // H-S04 "tiene un valor de 480 pesos", H-S05 "dejar 300 pesitos"). Not "paga" or
+    // "por valor de": "la empresa paga $9,800" and "vales por valor de $800" are salary.
+    new RegExp(String.raw`\b(costo|cuesta|tiene un valor de)\b.{0,25}${AMOUNT}`),
+    new RegExp(String.raw`\b(dejar|dejas|deja)( \w+)? ${AMOUNT}`),
+    // Week 16 F2: payment euphemisms. "aportacion" only with an amount after it
+    // (H-S01, H-S11), so "aportaciones al fondo de ahorro" doesn't match.
+    /\baportacion\b.{0,40}\d/,
+    /\b(cuota de recuperacion|deposito de garantia)\b/, // H-S03, H-S06
+    /\b(small fee|fee|training kit|starter kit)\b/, // H-S09, H-S10, H-S20
+    // Week 16 F2: a refund promise means money is asked first (H-S01, H-S04, H-S05, H-S12, H-S18, H-S20).
+    /\b(se (te )?reembolsa\w*|reembolsable|te lo (regresamos|devolvemos|reembolsamos))\b/,
+    // Week 16 F2: "aparta / asegura tu lugar" followed by an amount (H-S19 "aparta tu lugar con 500").
+    /\b(apart\w*|asegur\w*) tu lugar\b.{0,25}\d/,
   ],
   asks_for_personal_documents: [
     new RegExp(`\\b(${SEND})\\b.{0,40}\\b(${DOCS})\\b`),
@@ -37,6 +63,8 @@ const RULES: Record<Exclude<Signal, "unrealistic_pay" | "no_company_name" | "vag
     /\b(hospedaje|alojamiento|vivienda incluida|casa incluida|cuarto incluido|transporte incluido|pasajes?|boletos? de (avion|autobus)|viaticos)\b/,
     /\b(viaja|viajar|viajas|te llevamos|sales)\b.{0,20}\b(manana|hoy|esta semana|de inmediato)\b/,
     /\btrabajo en (estados unidos|usa|eua|canada|el extranjero)\b/,
+    // Week 16 F2: travel bait without the usual words (H-S15, H-S16).
+    /\b(todo pagado|te recogemos|donde quedarte|cuarto compartido|cubre(mos)? tu (traslado|viaje|pasaje))\b/,
   ],
   easy_task_money: [
     /\b(dar|das|dando) (likes?|me gusta)\b/,
@@ -45,10 +73,15 @@ const RULES: Record<Exclude<Signal, "unrealistic_pay" | "no_company_name" | "vag
   ],
   chat_only_contact: [
     /\b(whatsapp|whats app|whats|wa\.me|telegram|messenger|inbox|al privado|por privado)\b/,
+    // Week 16 F2: a bare phone with a first-person "write / call me" (H-S01, H-S03,
+    // H-S04, H-S05, H-S09, H-S10, H-S11, H-S12, H-S16). "Llama al" for an office
+    // (H-L01, H-L08) is not first person and doesn't match.
+    new RegExp(String.raw`\b(escribeme|marcame|llamame|mandame (un )?(mensaje|msj|whats)|text me)\b.{0,10}${PHONE}`),
   ],
   immediate_hiring: [
     /\bcontratacion (inmediata|hoy|el mismo dia|al momento)\b/,
     /\b(contratad[oa] hoy|inicio inmediato|ingreso inmediato|empiezas? (hoy|manana|de inmediato)|sin entrevista|hoy mismo|viaja manana)\b/,
+    /\bentrada inmediata\b/, // Week 16 F2: H-S08
   ],
   generic_email: [
     /@(gmail|hotmail|outlook|yahoo|live|icloud)\./,

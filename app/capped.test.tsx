@@ -162,9 +162,11 @@ describe("POST /api/check with the cap (§14b)", () => {
     vi.restoreAllMocks();
   });
 
-  it("no AI: H-S01 returns Precaución, capped, and the row saves what the user saw", async () => {
+  // F1 used H-S01 here; since F2 the keywords score H-S01 red, so OFFER_4
+  // (rules say green, score 1) is the offer that still reaches the cap.
+  it("no AI: a rules-green offer returns Precaución, capped, and the row saves what the user saw", async () => {
     vi.stubEnv("GEMINI_API_KEY", "");
-    const json = await (await post(H_S01)).json();
+    const json = await (await post(OFFER_4)).json();
     expect(json).toMatchObject({
       verdict: "yellow",
       verdictLabel: "Precaución",
@@ -174,9 +176,9 @@ describe("POST /api/check with the cap (§14b)", () => {
       simulated: true,
       nextStep: CAPPED_NEXT_STEP,
     });
-    expect(json.score).toBe(2); // unchanged: the rules still scored 2
+    expect(json.score).toBe(1); // unchanged: the rules still scored 1
     const row = insert.mock.calls[0][0];
-    expect(row).toMatchObject({ verdict: "yellow", simulated: true, pattern_ids: [], score: 2 });
+    expect(row).toMatchObject({ verdict: "yellow", simulated: true, pattern_ids: [], score: 1 });
     expect(Object.keys(row).sort()).toEqual(
       ["example", "id", "pattern_ids", "repeat_visit", "score", "simulated", "source", "verdict"],
     );

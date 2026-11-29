@@ -930,3 +930,59 @@ Rafael reported the results; packet §3f is filled with them as given. No number
 - **Pending for M3 (not fixed; packet §3c says to fix only if it reproduces and outranks §3b):** with the root text at 200%, the page measured 399 px on a 390 px screen (a 9 px overflow). No single text element crossed the edge. The likely cause is "videollamada" in the existing verify steps, which is not new copy. Rafael checks it on the iPhone in M3.
 - `npm test`: 32 files, 366 passed, 4 todo (F2). `npm run lint`: clean. `npm run build`: passes. (`tsc --noEmit` alone reports a missing `LayoutProps` in `app/layout.tsx`. That error was already there, and the build resolves it with Next's generated types.)
 - Diff scanned for `service_role`, `secret`, `sk-`, `AIza` and long base64 strings before the push. Nothing found.
+
+## 2026-11-29 — M2: H-S01 live after deploy #1 (Rafael)
+- iPhone, Safari private window, 2026-11-29 15:30. H-S01 showed Precaución with "No pudimos revisar todo esta vez" and the never-pay step. There was no WhatsApp button and no "Copiar mensaje". The 3 verify steps and the gray "sin IA" note were shown.
+- Recorded in packet §3b, row "Live: H-S01", column "Actual after fix".
+
+## 2026-11-29 — Week 16 F2: keyword fallback catches softer payment words
+
+### What changed (only `lib/keywords.ts`; every new regex says which offer it was added for)
+- **`asks_for_payment`:**
+  - Amounts written with a currency word count, not only with `$`: "400 pesos", "300 pesitos", "25 dólares", "usd", "dlls", "mxn" (Rafael's note).
+  - An item followed by an amount (S18).
+  - "costo / cuesta / tiene un valor de" followed by an amount (S04, S12).
+  - "dejar N pesitos" (S05).
+  - "aportación" followed by a number (S01, S11).
+  - "cuota de recuperación" and "depósito de garantía" (S03, S06).
+  - "fee / small fee / training kit / starter kit" (S09, S10, S20).
+  - A refund promise: "se reembolsa", "reembolsable", "te lo regresamos / devolvemos" (S01, S04, S05, S12, S18, S20).
+  - "aparta / asegura tu lugar" followed by a number (S19).
+- **`chat_only_contact`:** a bare 10-digit phone right after a first-person "escríbeme / márcame / llámame / mándame mensaje / text me" (S01, S03, S04, S05, S09, S10, S11, S12, S16).
+- **`asks_for_personal_documents`:** the polite forms "compartes / compártenos / envíanos / enviándonos / mándanos" (S08, S14), plus "credencial" on its own, "identificación oficial", "número de seguridad social" and "NSS" (S08, S14).
+- **`travel_or_housing_bait`:** "todo pagado", "te recogemos", "dónde quedarte", "cuarto compartido", "cubre tu traslado / viaje / pasaje" (S15, S16).
+- **`immediate_hiring`:** "entrada inmediata" (S08).
+- **Unchanged:** weights, bands, `fraud_patterns`, the cap, the share rules, and the `amounts()` helper behind the "unrealistic pay" and "vague description" heuristics. The amounts in pesos are used only by the payment rules, because the F0 report showed no miss there.
+
+### Narrowed while building (before any test run)
+- The first draft of the cost rule also had "paga / pagar / por valor de / deja" followed by an amount. That would have turned salary lines red, for example "la empresa paga $9,800 mensuales" and "vales por valor de $800".
+- It was narrowed to "costo / cuesta / tiene un valor de", and "dejar" right before the amount.
+- "Aportación" needs a number after it, so "aportaciones al fondo de ahorro" doesn't match.
+- "Llama al" (an office phone, as in H-L01 and H-L08) is not first person, so it doesn't match.
+- Each of these has a test in `lib/keywords.test.ts`.
+
+### Before / after (keyword path, AI off, same 30 invented offers)
+| Set | Before: green / yellow / red | After: green / yellow / red |
+|---|---|---|
+| 20 invented scams | **14** / 3 / 3 | **0** / 5 / 15 |
+| 10 invented legitimate offers | 10 / 0 / **0** | 10 / 0 / **0** |
+
+- **Two runs:** the same verdict and the same score for all 30, before and after.
+- **Through `/api/check` with no `GEMINI_API_KEY`:** 0 of 30 green. All 30 are `simulated`. The 10 legitimate offers are capped to Precaución, and none is red.
+- **Legitimate offers:** no change at all. H-L03 (WhatsApp to book the interview) and H-L05 (contratación inmediata after the interview) still score 2 → green on the keyword path. Every other legitimate offer scores 0. No rule had to be narrowed after a run.
+- **Still yellow, not red:** S02, S07, S15, S18, S19. Each one has a single strong signal (payment, chat or travel) plus the minor ones. That is enough for "not green", which is the criterion, so no weight was touched.
+
+### Regression (packet §14a)
+- **The 5 PACKET offers in `lib/fixtures/offers.ts`:** the keyword verdicts are unchanged (red, red, red, green, yellow; `lib/keywords.test.ts`).
+- **Through `/api/check` with no key:** OFFER_4 is capped to Precaución. That was the expected change from F1, already noted.
+- **The F1 cap test used H-S01 as its "green without AI" offer.** H-S01 is now red on the keywords, so that test uses OFFER_4 instead (rules say green, score 1). The cap itself is unchanged.
+
+### Side effect to know (not a bug, stated plainly)
+- The keyword rules for payment, documents, travel, chat and immediate hiring are also the **guard on the AI path**: `mergeWithGuard` adds any of these keyword signals on top of Gemini's answer.
+- So with the AI on, these wider rules can also add a signal. They can never remove one, and the scoring rules are unchanged.
+- On the 10 invented legitimate offers the wider rules add nothing, so they can't push those offers up on the AI path either.
+- Once the Gemini key is back, the live view of this is the founder query in packet §11.
+
+### Checks
+- `npm test`: 32 files, 373 passed, 0 todo. The hardening todos are now real tests, and 3 boundary tests were added. `npm run lint`: clean. `npm run build`: passes.
+- Diff scanned for `service_role`, `secret`, `sk-`, `AIza` and long base64 strings before the push. Nothing found.
