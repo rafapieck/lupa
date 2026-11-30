@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import ChecksThisWeek from "./checks-this-week";
+import DefenseDeck from "./deck";
 import TenToOneMemo from "./memo";
 
 export const metadata: Metadata = {
@@ -63,6 +64,9 @@ export default function AboutPage() {
           Hoy todavía no tenemos patrocinadores: Lupa es gratis y funciona con herramientas gratuitas.
         </p>
       </section>
+
+      {/* Week 16 F3: the defense deck, before the memo (PACKET §15). */}
+      <DefenseDeck />
 
       <TenToOneMemo />
 

@@ -986,3 +986,36 @@ Rafael reported the results; packet §3f is filled with them as given. No number
 ### Checks
 - `npm test`: 32 files, 373 passed, 0 todo. The hardening todos are now real tests, and 3 boundary tests were added. `npm run lint`: clean. `npm run build`: passes.
 - Diff scanned for `service_role`, `secret`, `sk-`, `AIza` and long base64 strings before the push. Nothing found.
+
+## 2026-11-30 — Week 16 F3: defense deck and claim-check prompt (deploy #2)
+
+### What shipped
+- **`/about` → "Lupa en 5 pasos"** (`app/about/deck.tsx`). Five cards in order: Necesidad, Producto, Quién la usa, Precio, Siguiente paso. The text comes from packet §15. The section sits after "Quién paga" and before the memo.
+- **No new figures.** The Precio card uses only $24,000 MXN/año (Campus, already in the memo) and $90,000 MXN/año (Programa, already in `/pricing`). A test checks that every number in the deck already appears in the memo or in `app/pricing/tiers.ts`.
+- **`docs/content/METHOD.md` → "Role 4 prompt (copy-paste)"**, the exact block from the implementation prompt, placed after the roles table.
+
+### Which case applied (prompt F3)
+- **The process test passed before the change.** Packet §3d, Rafael, 2026-11-29: role 4, run as written, marked the unsupported test claim as FAIL and cut it instead of softening it.
+- So the block was added **as the documented prompt, not as a correction**. METHOD.md says so under the block.
+- Role 4 itself was not changed. The unsupported claim does not appear in the deck, METHOD.md or this entry.
+
+### Large text fix found while checking (only on /about)
+- **First draft of the deck:** at 195 CSS px (what Safari's 200% zoom gives on a 390 px phone), the card title ("Necesidad") was cut off next to its number.
+- **Fix:** the title now wraps under the number when it doesn't fit, and the cards use slightly less padding on narrow screens.
+- **The /about page itself overflowed at 200%:** 489 px wide at 390 px with 200% root text, and 244 px at 195 px. The cause was the memo's "(tipo de cambio supuesto)" label, which was set to `whitespace-nowrap`. That's an existing line, not new copy.
+- **Fix:** the label may now wrap. The text didn't change.
+- **After both fixes:** no horizontal scroll on `/about` at 390 px, at 390 px with 200% text, or at 195 px.
+- This does not cover the 9 px result-screen overflow logged in F1. That one is still pending in M3; packet §3c "Page zoom 200%" is still [TO FILL].
+
+### Checks
+- `app/pages.test.tsx`:
+  - The deck title and the 5 cards in order, rendered before the memo.
+  - Copy audit (§14c) on the rendered deck: no segur/es real/confiable/legítim/simulad/motivo/error codes.
+  - No new figures.
+- `app/copy-audit.test.tsx` already scans every source file in `app/`, `app/about/deck.tsx` included.
+- `npm test`: 32 files, 377 passed. `npm run lint`: clean. `npm run build`: passes.
+- Diff scanned for `service_role`, `secret`, `sk-`, `AIza` and long base64 strings before the push. Nothing found.
+
+### Noted for Rafael (not changed)
+- **The test claim also appears in `docs/IMPLEMENTATION_PROMPT.md`, in M4 step 1.** That text is Rafael's own prompt, copied word for word in F0. The rule says the claim should live only in packet §3d, so whether to reword that step is Rafael's call.
+- **Packet §3d item 4 mentions an upstream hardening for the card-writing role** ("only uses phrases and data from the fact sheet; a new data point goes into the fact sheet with its source first"). That rule is not written in METHOD.md's roles table yet, and it was not added here because F3 asked for the role 4 block only.

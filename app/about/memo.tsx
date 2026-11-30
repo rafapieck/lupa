@@ -48,7 +48,7 @@ export default function TenToOneMemo() {
         Estados Unidos, la FTC (Comisión Federal de Comercio) reporta una pérdida mediana de unos US$2,000 por víctima
         de estafas de empleo
         <Source id="ftc" />, unos $36,000 MXN si cada dólar vale $18 MXN
-        <span className="ml-1 text-sm whitespace-nowrap text-gray-500">({FX_LABEL})</span>.
+        <span className="ml-1 text-sm text-gray-500">({FX_LABEL})</span>.
       </p>
       <p className="text-lg leading-snug text-gray-800">
         Luego están sus documentos: una INE o una CURP enviada a un desconocido puede usarse para fraudes mucho después

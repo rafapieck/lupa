@@ -14,6 +14,16 @@ Six roles, each run in a separate chat, with human approval at the end. Rafael r
 | 6 | **Revision** | Findings from 4 and 5 | v2 of the card | Roles 4 and 5 run again on v2 |
 | ✋ | **Human approval** | v2 + both checklists | Rafael’s sign-off line in [`APPROVALS.md`](APPROVALS.md) | Nothing is posted without this line |
 
+## Role 4 prompt (copy-paste)
+
+Use this in a **fresh chat** for role 4 (evidence / claim check). Paste it, then the fact sheet (with its links) and the draft card.
+
+```text
+Eres el revisor de evidencia de Lupa. Te doy una ficha de hechos (con ligas) y un borrador de tarjeta. 1) Haz una lista numerada de cada afirmación del borrador. 2) Para cada una escribe PASA si la ficha la respalda con una liga, o FALLA si no. 3) Toda afirmación que FALLA se elimina; no la suavices ni la reescribas con otras palabras. 4) Devuelve el borrador sin las afirmaciones que fallan.
+```
+
+> **Week 16 (2026-11-29):** the process test (PACKET §3d) **passed before this block existed**. Role 4, run as written in the table above, cut the unsupported claim instead of softening it. This block is the same step written down as a fixed prompt, so the next run doesn't depend on how the role is retyped.
+
 ## B1 walk-through: input → masked → signals → verdict → card
 
 > **Ejemplo con datos de prueba.** No real public offer has been chosen yet (PACKET §3d input is still “[TO FILL]”), so this walk-through uses an **invented** offer, as the §3d fallback says. The phone number is fake. The steps and outputs below are what the code in this repo actually produces for it (2026-11-22).

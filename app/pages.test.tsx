@@ -7,6 +7,9 @@ vi.mock("@/lib/checks-this-week", () => ({ getChecksThisWeek: () => getChecksThi
 
 import AboutPage from "./about/page";
 import ChecksThisWeek, { CHECKS_LABEL } from "./about/checks-this-week";
+import DefenseDeck, { DECK_CARDS, DECK_TITLE } from "./about/deck";
+import TenToOneMemo, { MEMO_TITLE } from "./about/memo";
+import { TIERS } from "./pricing/tiers";
 import ProductPage from "./product/page";
 import SiteHeader from "./site-header";
 
@@ -54,5 +57,37 @@ describe("/about", () => {
   it("hides the number (and shows no error) when the call fails", async () => {
     getChecksThisWeek.mockResolvedValue(null);
     expect(await ChecksThisWeek()).toBeNull();
+  });
+});
+
+describe("/about defense deck (Week 16 F3, PACKET §15)", () => {
+  const visible = (html: string) => html.replace(/<[^>]*>/g, " ").replaceAll("&quot;", '"').replaceAll("&amp;", "&");
+
+  it("shows 'Lupa en 5 pasos' with the five cards in order, before the memo", () => {
+    expect(DECK_TITLE).toBe("Lupa en 5 pasos");
+    expect(DECK_CARDS.map((c) => c.title)).toEqual(["Necesidad", "Producto", "Quién la usa", "Precio", "Siguiente paso"]);
+    const html = renderToStaticMarkup(<AboutPage />);
+    const deckAt = html.indexOf(DECK_TITLE);
+    expect(deckAt).toBeGreaterThan(-1);
+    expect(deckAt).toBeLessThan(html.indexOf(MEMO_TITLE));
+    let last = deckAt;
+    for (const c of DECK_CARDS) {
+      const at = html.indexOf(c.body.slice(0, 30), last);
+      expect(at, c.title).toBeGreaterThan(last);
+      last = at;
+    }
+  });
+
+  it("copy audit (§14c): no 'segura', 'es real', 'confiable', 'legítima', 'simulado', 'motivo' or error codes", () => {
+    const text = visible(renderToStaticMarkup(<DefenseDeck />));
+    expect(text).not.toMatch(/segur[ao]s?|es real|confiable|leg[ií]tim/i);
+    expect(text).not.toMatch(/simulad|motivo|error|\b[45]\d\d\b/i);
+  });
+
+  it("uses no new figures: every number already exists on /about or /pricing", () => {
+    const existing = visible(renderToStaticMarkup(<TenToOneMemo />)) + JSON.stringify(TIERS);
+    const numbers = DECK_CARDS.flatMap((c) => c.body.match(/\d[\d,.]*/g) ?? []);
+    expect(numbers.length).toBeGreaterThan(0);
+    for (const n of numbers) expect(existing, n).toContain(n);
   });
 });
