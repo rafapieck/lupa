@@ -83,7 +83,7 @@ export default function CheckForm() {
             setIsExample(false);
             if (error) setError(null);
           }}
-          placeholder="Pega aquí el texto de la oferta…"
+          placeholder="Pega aquí la oferta completa, no solo una parte…"
           rows={8}
           disabled={loading}
           aria-invalid={error ? true : undefined}

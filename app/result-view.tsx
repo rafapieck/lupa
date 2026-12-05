@@ -5,6 +5,9 @@ import IntentCard from "./intent-card";
 import ShareWhatsApp from "./share-whatsapp";
 import { shareLinkFor } from "@/lib/share";
 import VerifySteps from "./verify-steps";
+import FirstSteps from "./first-steps";
+
+export const TOP_FLAG_TAG = "Lo más importante";
 
 // checkId is null when the check could not be saved: then no events are sent.
 export type CheckResult = ScoreResult & {
@@ -93,13 +96,20 @@ export default function ResultView({
             <p className="mt-3 text-lg text-gray-800">No encontramos señales de alerta.</p>
           ) : (
             <ul className="mt-3 flex flex-col gap-3">
-              {result.matches.map((m) => (
+              {result.matches.map((m, i) => (
                 <li key={m.id} className="flex gap-3">
                   <span className={`${theme.icon} text-xl leading-7`} aria-hidden>
                     ⚠
                   </span>
                   <div>
-                    <p className="text-lg leading-snug text-gray-900">{m.label}</p>
+                    {/* Capstone test (P1): highlight the most important flags.
+                        Matches come sorted by weight, so the first 2 weigh most. */}
+                    {result.verdict !== "green" && i < 2 && result.matches.length > 2 && (
+                      <p className={`text-sm font-bold uppercase ${theme.title}`}>{TOP_FLAG_TAG}</p>
+                    )}
+                    <p className={`text-lg leading-snug text-gray-900 ${result.verdict !== "green" && i < 2 ? "font-bold" : ""}`}>
+                      {m.label}
+                    </p>
                     <p className="mt-0.5 text-sm text-gray-500">Fuente: {m.source}</p>
                   </div>
                 </li>
@@ -118,6 +128,10 @@ export default function ResultView({
 
         {/* Week 13 real users #1 and #3 didn't know how to check the company. */}
         {result.verdict !== "green" && <VerifySteps />}
+
+        {/* Capstone combined test (P1–P3): ordered, specific first steps
+            for what the person already shared. Never on green. */}
+        {result.verdict !== "green" && <FirstSteps />}
 
         {/* Persona test (Jorge): after a red verdict he didn't know what to answer
             the recruiter. Fixed template from the rules; never on green. */}
