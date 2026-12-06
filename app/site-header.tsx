@@ -3,9 +3,12 @@ import Link from "next/link";
 export const NAV = [
   { href: "/", label: "Revisar oferta" },
   { href: "/product", label: "Cómo funciona" },
+  { href: "/demo", label: "Demo" },
   { href: "/contenido", label: "Contenido" },
   { href: "/pricing", label: "Precios" },
   { href: "/about", label: "Nosotros" },
+  { href: "/docs", label: "Docs" },
+  { href: "/dashboard", label: "Dashboard" },
 ] as const;
 
 export default function SiteHeader() {
