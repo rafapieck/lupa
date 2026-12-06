@@ -1019,3 +1019,12 @@ Rafael reported the results; packet §3f is filled with them as given. No number
 ### Noted for Rafael (not changed)
 - **The test claim also appears in `docs/IMPLEMENTATION_PROMPT.md`, in M4 step 1.** That text is Rafael's own prompt, copied word for word in F0. The rule says the claim should live only in packet §3d, so whether to reword that step is Rafael's call.
 - **Packet §3d item 4 mentions an upstream hardening for the card-writing role** ("only uses phrases and data from the fact sheet; a new data point goes into the fact sheet with its source first"). That rule is not written in METHOD.md's roles table yet, and it was not added here because F3 asked for the role 4 block only.
+
+## 2026-12-05 — Week 17 (Demo Day): organize, no new product features
+
+- **Menu:** Revisar oferta, Cómo funciona, Demo, Contenido, Precios, Nosotros, Docs, Dashboard. Every Demo Day function is one tap from the header.
+- **`/about`:** adds the shadow clause (PACKET §12, in Spanish) after the defense deck and the 10:1 memo.
+- **`/demo`:** 3 steps and a link to the checker's existing "Probar con un ejemplo". Demo data labeled DATOS DE EJEMPLO; example checks stay `example = true` and never count as real.
+- **`/docs`:** links to PACKET, DECISIONS (build log), CHARTER, USER_SESSIONS, PERSONAS and persona tests (labeled SIMULACIÓN), and the prompt library (IMPLEMENTATION_PROMPT, content METHOD).
+- **`/dashboard`:** honest recorded activity from one `security definer` function, `dashboard_stats()` (`supabase/dashboard.sql`). **Aggregates only**: no new table policy, anon still reads 0 rows of `checks`/`check_events`. Excludes example checks and says a check count is not a people count. Shows "No disponible" on any failure.
+- Security: no new columns, no personal data, no secrets. Tests in `app/week17.test.tsx`.

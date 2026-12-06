@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import ChecksThisWeek from "./checks-this-week";
 import DefenseDeck from "./deck";
 import TenToOneMemo from "./memo";
+import ShadowClause from "./shadow";
 
 export const metadata: Metadata = {
   title: "Nosotros — Lupa 🔍",
@@ -69,6 +70,9 @@ export default function AboutPage() {
       <DefenseDeck />
 
       <TenToOneMemo />
+
+      {/* Week 17: shadow clause on the site (PACKET §12). */}
+      <ShadowClause />
 
       <Link
         href="/"
