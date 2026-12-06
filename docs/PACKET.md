@@ -1,4 +1,4 @@
-# PACKET: Lupa · Week 16 · Hardening
+# PACKET: Lupa · Weeks 12–17 · Demo Day (Week 16 hardening spec below)
 
 **Venture:** Lupa ([lupaempleo.xyz](https://lupaempleo.xyz)) · **Repo:** `rafapieck/lupa` · **Author:** Rafael Pieck Guerra · **Role this week:** TECHNOLOGIST
 **Status:** Spec only. No code is written until this packet is approved.
@@ -296,3 +296,33 @@ Every number on the deck already exists on `/about` or in `/pricing`, with its l
 5. **2:10–2:35** The process test: role 4 with the unsupported claim, expected vs actual, and the rerun if it needed one.
 6. **2:35–3:00** Security and shadow: no confident green without the full check, synthetic data only, RLS on, key in Vercel. The defense deck on `/about`.
 7. **3:00–3:30** What changed my mind: Lupa's promise was “the AI never decides the color”, but I had only kept it on the AI path. When the system knows less, it has to say less.
+
+---
+
+## Week 17 · Demo Day: evidence and next moves
+
+No new features this week. The site was organized so every function is one tap from the header (Demo, Docs, Dashboard; shadow clause on `/about`); see `DECISIONS.md`, 2026-12-05. Security floor re-checked on 2026-12-05: no secrets in the repo or its history, `GEMINI_API_KEY` server-only, **RLS on for all 18 tables** in the Supabase project (query returned no table without RLS), input validation unchanged.
+
+### 17a. Real users (cumulative, reported honestly)
+
+- **Target:** 10 distinct real external users. **Actual: 5** (Week 13 sessions, `docs/USER_SESSIONS.md`): 3 strangers, 2 known before. Recorded by role, never by name.
+- **Outreach:** Facebook job group, WhatsApp, LinkedIn group, referrals; one institutional sponsor (Bolsa de Trabajo Ibero, by email).
+- **Observed use:** 5 of 5 ran a check on their own phone while I watched. 3 copied text to verify the company, 3 tapped the answer card, 2 chose not to continue with the offer.
+- **Repeat use:** 0 confirmed. 4 said they would use it again or send it to someone (stated, not observed). The dashboard shows 12 checks from a browser that had checked before; these are browsers, not confirmed people, and may include my own tests.
+- **Willingness to pay:** by design, job seekers never pay. 1 sponsor asked (Ibero, Campus tier, $24,000 MXN/year): **no**, they need more information first. 0 yes.
+- **Anonymous activity (`/dashboard`, read 2026-12-05):** 29 real checks since 2026-11-01 (24 red, 2 yellow, 3 green); 7 in the last 7 days; 4 tagged from Facebook groups, 25 with no source; after the verdict: 2 shared, 1 copied the reply, 1 answered the intent card. 7 example checks excluded. Checks are not people.
+- **Limitation:** half of the target, all from one week of sessions, no observed return visit, no paying sponsor. **20 of 29 checks ran without the AI** (capped result), most likely the free Gemini quota.
+- **Next move:** write back to the people who agreed to a follow-up to confirm repeat use; send Ibero a one-page brief with this evidence before asking about price again.
+
+### 17b. V2 roadmap (three next builds, each tied to a real pain; not built now)
+
+1. **Verify the company inside Lupa** (name and RFC). Real users #1 and #3 did not know how to check that the company existed; the Week 13 verify-steps card only tells them how.
+2. **Explain why a professional-looking offer can still be a scam.** Real users #2 and #5 believed offers because they looked well made.
+3. **Keep the AI available.** 20 of 29 real checks got the capped result: people get a weaker answer exactly when they need the full one.
+
+### 17c. Transfer: the same creative process for a different audience
+
+- **New audience:** staff at university career offices (Bolsa de Trabajo), the sponsor, not the job seeker.
+- **Reused:** the fact sheet with official sources, the "fixed text, nothing invented" rule, and the roles of the content method (`docs/content/METHOD.md`).
+- **Changed:** channel (a one-page email brief instead of WhatsApp cards), tone (institutional), and the claim (how many people paused before paying, not "no pagues").
+- **Still needed my judgment:** what I can honestly claim with 5 real users and 29 checks without overselling, and how to answer Ibero's "necesitamos saber más".
