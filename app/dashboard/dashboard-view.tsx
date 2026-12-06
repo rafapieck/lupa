@@ -1,3 +1,4 @@
+import type React from "react";
 import type { DashboardStats } from "@/lib/dashboard-stats";
 
 export const DASHBOARD_TITLE = "Actividad registrada";
@@ -41,12 +42,23 @@ function Rows({ title, data, labels }: { title: string; data: Record<string, num
   );
 }
 
-export function DashboardView({ stats }: { stats: DashboardStats | null }) {
+export const LOADING = "Cargando conteos…";
+
+/** Static frame (title + honesty note). Prerendered; the numbers stream in. */
+export function DashboardShell({ children }: { children: React.ReactNode }) {
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-5 pt-6 pb-4">
       <h1 className="text-4xl font-bold tracking-tight">{DASHBOARD_TITLE}</h1>
       <p className="text-base leading-snug text-gray-700">{DASHBOARD_NOTE}</p>
+      {children}
+    </main>
+  );
+}
 
+/** The numbers, or "No disponible" when they can't be read. */
+export function DashboardStatsView({ stats }: { stats: DashboardStats | null }) {
+  return (
+    <>
       {stats === null ? (
         <p className="rounded-2xl bg-gray-100 p-5 text-lg text-gray-700">{UNAVAILABLE}</p>
       ) : (
@@ -73,7 +85,14 @@ export function DashboardView({ stats }: { stats: DashboardStats | null }) {
           </p>
         </>
       )}
-    </main>
+    </>
   );
 }
 
+export function DashboardView({ stats }: { stats: DashboardStats | null }) {
+  return (
+    <DashboardShell>
+      <DashboardStatsView stats={stats} />
+    </DashboardShell>
+  );
+}
